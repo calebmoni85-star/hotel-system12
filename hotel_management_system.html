@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>LuxStay – Automated Hotel Management System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ─── CSS Variables ─────────────────────────────────────────────── */
+    :root {
+      --gold: #4cc96b;
+      --gold-light: #846de8;
+      --dark: #0F0F0F;
+      --surface: #171717;
+      --surface2: #1E1E1E;
+      --surface3: #272727;
+      --border: #2E2E2E;
+      --text: #48309e;
+      --muted: #8A8680;
+      --green: #4CAF72;
+      --red: #E05C5C;
+      --blue: #5C9BE0;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.5)0.5);
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font-family: var(--font-body);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    input,
+    select,
+    textarea {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 10px 14px;
+      width: 100%;
+      font-size: .9rem;
+      transition: border .2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    select option {
+      background: var(--surface3);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    label {
+      font-size: .82rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: .04em;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--font-display);
+    }
+
+    a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--surface);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* ─── Login Screen ──────────────────────────────────────────────── */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--dark);
+      z-index: 9999;
+      transition: opacity .5s, transform .5s;
+    }
+
+    #login-screen.hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(.97);
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 50px 44px;
+      width: 420px;
+      max-width: 95vw;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .login-logo .brand {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--gold);
+    }
+
+    .login-logo .tagline {
+      font-size: .8rem;
+      color: var(--muted);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .login-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 24px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .role-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .role-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 500;
+      transition: all .2s;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    .role-tab.active {
+      background: var(--gold);
+      color: var(--dark);
+      border-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--gold);
+      color: var(--dark);
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: .95rem;
+      transition: background .2s, transform .1s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+    }
+
+    .btn-primary:active {
+      transform: scale(.98);
+    }
+
+    .login-hint {
+      font-size: .78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .login-error {
+      color: var(--red);
+      font-size: .82rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* ─── App Shell ─────────────────────────────────────────────────── */
+    #app {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    #app.visible {
+      display: flex;
+    }
+
+    /* ─── Topbar ────────────────────────────────────────────────────── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar .brand {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .topbar-user {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .topbar-user span {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .btn-logout {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: .8rem;
+      transition: all .2s;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .topbar-clock {
+      font-size: .82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── Layout ────────────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      flex: 1;
+    }
+
+    .sidebar {
+      width: 220px;
+      min-height: calc(100vh - 60px);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      flex-shrink: 0;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+
+    .nav-group-label {
+      font-size: .7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      padding: 14px 20px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 20px;
+      color: var(--muted);
+      font-size: .875rem;
+      cursor: pointer;
+      transition: all .15s;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+      border-left-color: var(--gold);
+      background: rgba(201, 168, 76, .07);
+    }
+
+    .nav-icon {
+      font-size: 1.05rem;
+      width: 18px;
+      text-align: center;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px 32px;
+      overflow-y: auto;
+    }
+
+    /* ─── Page Header ───────────────────────────────────────────────── */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-header h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .page-header p {
+      font-size: .875rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ─── Cards / Sections ──────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ─── Stats Grid ────────────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .stat-card.gold::after {
+      background: var(--gold);
+    }
+
+    .stat-card.green::after {
+      background: var(--green);
+    }
+
+    .stat-card.blue::after {
+      background: var(--blue);
+    }
+
+    .stat-card.red::after {
+      background: var(--red);
+    }
+
+    .stat-label {
+      font-size: .78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--text);
+      margin: 6px 0 2px;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* ─── Table ─────────────────────────────────────────────────────── */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .875rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: .75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface2);
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    /* ─── Badges ────────────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .73rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+    }
+
+    .badge-green {
+      background: rgba(76, 175, 114, .15);
+      color: var(--green);
+    }
+
+    .badge-red {
+      background: rgba(224, 92, 92, .15);
+      color: var(--red);
+    }
+
+    .badge-blue {
+      background: rgba(92, 155, 224, .15);
+      color: var(--blue);
+    }
+
+    .badge-gold {
+      background: rgba(201, 168, 76, .15);
+      color: var(--gold);
+    }
+
+    .badge-muted {
+      background: var(--surface3);
+      color: var(--muted);
+    }
+
+    /* ─── Room Grid ─────────────────────────────────────────────────── */
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 14px;
+    }
+
+    .room-tile {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+    }
+
+    .room-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .room-tile.available {
+      border-color: var(--green);
+    }
+
+    .room-tile.occupied {
+      border-color: var(--red);
+    }
+
+    .room-tile.reserved {
+      border-color: var(--gold);
+    }
+
+    .room-tile.maintenance {
+      border-color: var(--muted);
+    }
+
+    .room-num {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .room-type {
+      font-size: .72rem;
+      color: var(--muted);
+      margin: 4px 0;
+    }
+
+    .room-status {
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .room-tile.available .room-status {
+      color: var(--green);
+    }
+
+    .room-tile.occupied .room-status {
+      color: var(--red);
+    }
+
+    .room-tile.reserved .room-status {
+      color: var(--gold);
+    }
+
+    .room-tile.maintenance .room-status {
+      color: var(--muted);
+    }
+
+    .room-rate {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ─── Forms ─────────────────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-grid.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full {
+      grid-column: 1/-1;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      font-size: .875rem;
+      font-weight: 500;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--dark);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-light);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(224, 92, 92, .15);
+      color: var(--red);
+      border: 1px solid rgba(224, 92, 92, .3);
+    }
+
+    .btn-danger:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: .78rem;
+      border-radius: 6px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    /* ─── Section tabs ──────────────────────────────────────────────── */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: .85rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      border-bottom: none;
+      margin-bottom: -1px;
+      transition: all .15s;
+      font-family: var(--font-body);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--gold);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ─── Modal ─────────────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      width: 520px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(.95);
+      transition: transform .25s;
+      position: relative;
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1);
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      margin-bottom: 22px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--surface3);
+      border: none;
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      background: var(--border);
+    }
+
+    /* ─── Toast ─────────────────────────────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      min-width: 260px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      font-size: .875rem;
+      animation: slideIn .3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(80px);
+        opacity: 0;
+      }
+    }
+
+    .toast.success .toast-icon {
+      color: var(--green);
+    }
+
+    .toast.error .toast-icon {
+      color: var(--red);
+    }
+
+    .toast.info .toast-icon {
+      color: var(--blue);
+    }
+
+    /* ─── Billing / Receipt ─────────────────────────────────────────── */
+    .receipt {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      font-size: .85rem;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .receipt-row:last-child {
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .receipt-header h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+    }
+
+    .receipt-header p {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* ─── Charts ────────────────────────────────────────────────────── */
+    .chart-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: .8rem;
+    }
+
+    .chart-bar-label {
+      width: 120px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .chart-bar-track {
+      flex: 1;
+      height: 10px;
+      background: var(--surface3);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 1s ease;
+    }
+
+    .chart-bar-val {
+      width: 50px;
+      text-align: right;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ─── Pie via conic-gradient ──────────────────────────────────────*/
+    .pie-wrap {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .pie {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .82rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ─── Access denied ─────────────────────────────────────────────── */
+    .access-denied {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .access-denied h3 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+
+    .access-denied p {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ─── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 180px;
+      }
+
+      .main {
+        padding: 20px 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .topbar {
+        padding: 0 16px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .sidebar {
+        display: none;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─── Login ──────────────────────────────────────────────────── -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="brand">LuxStay HMS</div>
+        <div class="tagline">Automated Hotel Management System</div>
+      </div>
+      <h2>Sign In</h2>
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="admin">Administrator</button>
+        <button class="role-tab" data-role="receptionist">Receptionist</button>
+        <button class="role-tab" data-role="manager">Manager</button>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Enter username" />
+      </div>
+      <div class="form-group" style="margin-top:14px">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password" />
+      </div>
+      <div id="login-error" class="login-error">Invalid credentials. Please try again.</div>
+      <button class="btn-primary" id="btn-login" style="margin-top:22px">Sign In</button>
+      
+    </div>
+  </div>
+
+  <!-- ─── App ────────────────────────────────────────────────────── -->
+  <div id="app">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="brand">LuxStay HMS</div>
+      <div class="topbar-right">
+        <div class="topbar-clock" id="clock"></div>
+        <div class="topbar-user">Logged in as <span id="user-label"></span></div>
+        <button class="btn-logout" id="btn-logout">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- Sidebar -->
+      <nav class="sidebar">
+        <div class="nav-group-label">Overview</div>
+        <div class="nav-item active" data-page="dashboard"><span class="nav-icon">🏠</span>Dashboard</div>
+
+        <div class="nav-group-label">Operations</div>
+        <div class="nav-item" data-page="guests"><span class="nav-icon">👤</span>Guest Registration</div>
+        <div class="nav-item" data-page="rooms"><span class="nav-icon">🛏</span>Room Management</div>
+        <div class="nav-item" data-page="bookings"><span class="nav-icon">📋</span>Bookings</div>
+        <div class="nav-item" data-page="checkin"><span class="nav-icon">🔑</span>Check-In / Out</div>
+
+        <div class="nav-group-label">Finance</div>
+        <div class="nav-item" data-page="billing"><span class="nav-icon">💳</span>Billing & Payments</div>
+
+        <div class="nav-group-label">Admin</div>
+        <div class="nav-item" data-page="reports"><span class="nav-icon">📊</span>Reports</div>
+        <div class="nav-item" data-page="users"><span class="nav-icon">⚙️</span>User Management</div>
+      </nav>
+
+      <!-- Main content -->
+      <main class="main" id="main-content"></main>
+    </div>
+  </div>
+
+  <!-- ─── Modal ─────────────────────────────────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ─── Toast container ───────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <script>
+    /* ══════════════════════════════════════════════════════
+       STATE
+    ══════════════════════════════════════════════════════ */
+    const USERS = [
+      { id: 1, username: 'admin', password: 'caleb123', role: 'admin', name: 'Admin User' },
+      { id: 2, username: 'recep', password: 'caleb123', role: 'receptionist', name: 'Receptionist' },
+      { id: 3, username: 'mgr', password: 'caleb123', role: 'manager', name: 'Manager' },
+    ];
+
+    let currentUser = null;
+    let selectedRole = 'admin';
+
+    /* Seed Data */
+    const state = {
+      guests: [
+        { id: 1, name: 'sila Nderi', idNo: 'A1234567', phone: '0712345678', email: 'sila@email.com', nationality: 'Jamaicah', address: 'Nairobi', createdAt: '2025-06-01', notes: 'VIP guest' },
+        { id: 2, name: 'Moicah Njoroge', idNo: 'B2345678', phone: '0723456789', email: 'mo@email.com', nationality: 'Kenyan', address: 'Mombasa', createdAt: '2025-06-02', notes: '' },
+        { id: 3, name: 'Rose Mary', idNo: 'C3456789', phone: '0734567890', email: 'rose@email.com', nationality: 'Uganda', address: 'Kisumu', createdAt: '2025-06-03', notes: 'Requires quiet room' },
+      ],
+      rooms: [
+        { id: 1, number: '101', type: 'Standard', floor: 1, status: 'available', rate: 3500, features: 'AC, WiFi, TV' },
+        { id: 2, number: '102', type: 'Standard', floor: 1, status: 'occupied', rate: 3500, features: 'AC, WiFi, TV' },
+        { id: 3, number: '103', type: 'Deluxe', floor: 1, status: 'reserved', rate: 5500, features: 'AC, WiFi, TV, Minibar' },
+        { id: 4, number: '201', type: 'Deluxe', floor: 2, status: 'available', rate: 5500, features: 'AC, WiFi, TV, Minibar' },
+        { id: 5, number: '202', type: 'Suite', floor: 2, status: 'available', rate: 9500, features: 'AC, WiFi, TV, Minibar, Jacuzzi' },
+        { id: 6, number: '203', type: 'Suite', floor: 2, status: 'occupied', rate: 9500, features: 'AC, WiFi, TV, Minibar, Jacuzzi' },
+        { id: 7, number: '301', type: 'Standard', floor: 3, status: 'maintenance', rate: 3500, features: 'AC, WiFi, TV' },
+        { id: 8, number: '302', type: 'Deluxe', floor: 3, status: 'available', rate: 5500, features: 'AC, WiFi, TV, Minibar' },
+        { id: 9, number: '303', type: 'Standard', floor: 3, status: 'available', rate: 3500, features: 'AC, WiFi, TV' },
+        { id: 10, number: '401', type: 'Penthouse', floor: 4, status: 'available', rate: 18000, features: 'AC, WiFi, TV, Minibar, Jacuzzi, Kitchen, Private Terrace' },
+      ],
+      bookings: [
+        { id: 1, guestId: 1, roomId: 2, checkIn: '2025-06-10', checkOut: '2025-06-14', status: 'checked-in', paymentStatus: 'paid', extras: 'Breakfast x4', totalAmount: 15400 },
+        { id: 2, guestId: 2, roomId: 3, checkIn: '2025-06-15', checkOut: '2025-06-17', status: 'confirmed', paymentStatus: 'pending', extras: '', totalAmount: 11000 },
+        { id: 3, guestId: 3, roomId: 6, checkIn: '2025-06-12', checkOut: '2025-06-13', status: 'checked-in', paymentStatus: 'paid', extras: 'Airport Pickup', totalAmount: 10000 },
+      ],
+      payments: [
+        { id: 1, bookingId: 1, amount: 15400, method: 'Card', date: '2025-06-10', status: 'completed', ref: 'PAY-0001' },
+        { id: 2, bookingId: 3, amount: 10000, method: 'Mobile Money', date: '2025-06-12', status: 'completed', ref: 'PAY-0002' },
+      ],
+      nextGuestId: 4, nextBookingId: 4, nextPaymentId: 3,
+    };
+
+    /* ══════════════════════════════════════════════════════
+       UTILITIES
+    ══════════════════════════════════════════════════════ */
+    function $(s, ctx = document) { return ctx.querySelector(s); }
+    function $$(s, ctx = document) { return [...ctx.querySelectorAll(s)]; }
+
+    function toast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span class="toast-icon">${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', e => { if (e.target === document.getElementById('modal-overlay')) closeModal(); });
+
+    function guestName(id) { const g = state.guests.find(g => g.id === id); return g ? g.name : '—'; }
+    function roomNum(id) { const r = state.rooms.find(r => r.id === id); return r ? r.number : '—'; }
+    function formatKES(n) { return 'KES ' + Number(n).toLocaleString(); }
+    function nightsBetween(a, b) { return Math.max(1, Math.ceil((new Date(b) - new Date(a)) / (1000 * 60 * 60 * 24))); }
+
+    /* ══════════════════════════════════════════════════════
+       CLOCK
+    ══════════════════════════════════════════════════════ */
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
+        '  ' + now.toLocaleDateString('en-KE', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    /* ══════════════════════════════════════════════════════
+       AUTH
+    ══════════════════════════════════════════════════════ */
+    $$('.role-tab').forEach(btn => btn.addEventListener('click', function () {
+      $$('.role-tab').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      selectedRole = this.dataset.role;
+    }));
+
+    document.getElementById('btn-login').addEventListener('click', doLogin);
+    document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+    function doLogin() {
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value.trim();
+      const user = USERS.find(x => x.username === u && x.password === p && x.role === selectedRole);
+      const errEl = document.getElementById('login-error');
+      if (!user) { errEl.style.display = 'block'; return; }
+      errEl.style.display = 'none';
+      currentUser = user;
+      document.getElementById('login-screen').classList.add('hide');
+      document.getElementById('app').classList.add('visible');
+      document.getElementById('user-label').textContent = `${user.name} (${user.role})`;
+      navigate('dashboard');
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      currentUser = null;
+      document.getElementById('login-screen').classList.remove('hide');
+      document.getElementById('login-screen').style.opacity = 1;
+      document.getElementById('app').classList.remove('visible');
+      document.getElementById('login-user').value = '';
+      document.getElementById('login-pass').value = '';
+    });
+
+    /* ══════════════════════════════════════════════════════
+       NAVIGATION
+    ══════════════════════════════════════════════════════ */
+    function navigate(page) {
+      $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+      const mc = document.getElementById('main-content');
+      const pages = { dashboard, guests, rooms, bookings, checkin, billing, reports, users };
+      mc.innerHTML = '';
+      if (pages[page]) mc.innerHTML = pages[page]();
+      else mc.innerHTML = `<div class="page-header"><h2>${page}</h2></div>`;
+      bindPageEvents(page);
+      window.scrollTo(0, 0);
+    }
+
+    $$('.nav-item').forEach(n => n.addEventListener('click', function () { navigate(this.dataset.page); }));
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: DASHBOARD
+    ══════════════════════════════════════════════════════ */
+    function dashboard() {
+      const total = state.rooms.length;
+      const avail = state.rooms.filter(r => r.status === 'available').length;
+      const occ = state.rooms.filter(r => r.status === 'occupied').length;
+      const maint = state.rooms.filter(r => r.status === 'maintenance').length;
+      const res = state.rooms.filter(r => r.status === 'reserved').length;
+      const checkedIn = state.bookings.filter(b => b.status === 'checked-in').length;
+      const revenue = state.payments.filter(p => p.status === 'completed').reduce((a, p) => a + p.amount, 0);
+      const pending = state.bookings.filter(b => b.paymentStatus === 'pending').length;
+
+      const recentBookings = [...state.bookings].slice(-5).reverse();
+
+      return `
+  <div class="page-header">
+    <h2>Dashboard</h2>
+    <p>Welcome back, ${currentUser.name}. Here's today's overview.</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card gold"><div class="stat-label">Total Rooms</div><div class="stat-value">${total}</div><div class="stat-sub">All room types</div></div>
+    <div class="stat-card green"><div class="stat-label">Available</div><div class="stat-value">${avail}</div><div class="stat-sub">Ready to book</div></div>
+    <div class="stat-card red"><div class="stat-label">Occupied</div><div class="stat-value">${occ}</div><div class="stat-sub">Currently checked in</div></div>
+    <div class="stat-card blue"><div class="stat-label">Total Revenue</div><div class="stat-value">${formatKES(revenue)}</div><div class="stat-sub">From completed payments</div></div>
+    <div class="stat-card gold"><div class="stat-label">Active Guests</div><div class="stat-value">${checkedIn}</div><div class="stat-sub">Checked in now</div></div>
+    <div class="stat-card red"><div class="stat-label">Pending Payments</div><div class="stat-value">${pending}</div><div class="stat-sub">Requires action</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="card">
+      <div class="card-title">📊 Room Status Breakdown</div>
+      <div class="chart-bar-wrap">
+        ${[['Available', avail, total, '#4CAF72'], ['Occupied', occ, total, '#E05C5C'], ['Reserved', res, total, '#C9A84C'], ['Maintenance', maint, total, '#8A8680']].map(([l, v, t, c]) => `
+        <div class="chart-bar-row">
+          <div class="chart-bar-label">${l}</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.round(v / t * 100)}%;background:${c}"></div></div>
+          <div class="chart-bar-val">${v} / ${t}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏨 Occupancy Rate</div>
+      <div class="pie-wrap">
+        <div class="pie" style="background:conic-gradient(var(--red) 0% ${Math.round(occ / total * 100)}%, var(--gold) ${Math.round(occ / total * 100)}% ${Math.round((occ + res) / total * 100)}%, #8A8680 ${Math.round((occ + res) / total * 100)}% ${Math.round((occ + res + maint) / total * 100)}%, var(--green) ${Math.round((occ + res + maint) / total * 100)}% 100%)"></div>
+        <div class="pie-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Available (${Math.round(avail / total * 100)}%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Occupied (${Math.round(occ / total * 100)}%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Reserved (${Math.round(res / total * 100)}%)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#8A8680"></div>Maintenance (${Math.round(maint / total * 100)}%)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Recent Bookings</div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Guest</th><th>Room</th><th>Check-In</th><th>Check-Out</th><th>Status</th><th>Payment</th><th>Amount</th></tr></thead>
+      <tbody>
+        ${recentBookings.map(b => `
+        <tr>
+          <td>BK-${String(b.id).padStart(4, '0')}</td>
+          <td>${guestName(b.guestId)}</td>
+          <td>${roomNum(b.roomId)}</td>
+          <td>${b.checkIn}</td>
+          <td>${b.checkOut}</td>
+          <td><span class="badge ${b.status === 'checked-in' ? 'badge-green' : b.status === 'confirmed' ? 'badge-blue' : 'badge-muted'}">${b.status}</span></td>
+          <td><span class="badge ${b.paymentStatus === 'paid' ? 'badge-green' : 'badge-red'}">${b.paymentStatus}</span></td>
+          <td>${formatKES(b.totalAmount)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: GUESTS
+    ══════════════════════════════════════════════════════ */
+    function guests() {
+      return `
+  <div class="page-header">
+    <h2>Guest Registration</h2>
+    <p>Manage guest profiles and personal information.</p>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="list">Guest List</button>
+    <button class="tab-btn" data-tab="register">Register Guest</button>
+  </div>
+  <div class="tab-panel active" id="tab-list">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title" style="margin:0">👥 All Guests</div>
+        <input type="text" placeholder="Search guests..." id="guest-search" style="width:220px"/>
+      </div>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>ID/Passport No.</th><th>Phone</th><th>Email</th><th>Nationality</th><th>Registered</th><th>Actions</th></tr></thead>
+        <tbody id="guest-table-body">
+          ${state.guests.map(g => guestRow(g)).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-register">
+    <div class="card">
+      <div class="card-title">➕ Register New Guest</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input id="g-name" placeholder="e.g. Alice Kamau"/></div>
+        <div class="form-group"><label>ID / Passport Number *</label><input id="g-id" placeholder="e.g. A1234567"/></div>
+        <div class="form-group"><label>Phone Number *</label><input id="g-phone" placeholder="e.g. 0712345678"/></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="g-email" placeholder="e.g. guest@email.com"/></div>
+        <div class="form-group"><label>Nationality</label><input id="g-nat" placeholder="e.g. Kenyan"/></div>
+        <div class="form-group"><label>Home Address</label><input id="g-addr" placeholder="e.g. Nairobi"/></div>
+        <div class="form-group full"><label>Special Notes</label><textarea id="g-notes" placeholder="Any special requirements..."></textarea></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-outline" id="btn-clear-guest">Clear</button><button class="btn btn-gold" id="btn-save-guest">💾 Register Guest</button></div>
+    </div>
+  </div>`;
+    }
+
+    function guestRow(g) {
+      return `<tr>
+    <td>G-${String(g.id).padStart(4, '0')}</td>
+    <td><strong>${g.name}</strong></td>
+    <td>${g.idNo}</td>
+    <td>${g.phone}</td>
+    <td>${g.email || '—'}</td>
+    <td>${g.nationality || '—'}</td>
+    <td>${g.createdAt}</td>
+    <td style="display:flex;gap:6px">
+      <button class="btn btn-outline btn-sm" onclick="editGuest(${g.id})">Edit</button>
+      ${currentUser.role === 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteGuest(${g.id})">Delete</button>` : ''}
+    </td>
+  </tr>`;
+    }
+
+    window.editGuest = function (id) {
+      const g = state.guests.find(x => x.id === id);
+      if (!g) return;
+      openModal(`
+    <div class="modal-title">✏️ Edit Guest — ${g.name}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input id="eg-name" value="${g.name}"/></div>
+      <div class="form-group"><label>ID No.</label><input id="eg-id" value="${g.idNo}"/></div>
+      <div class="form-group"><label>Phone</label><input id="eg-phone" value="${g.phone}"/></div>
+      <div class="form-group"><label>Email</label><input id="eg-email" value="${g.email || ''}"/></div>
+      <div class="form-group"><label>Nationality</label><input id="eg-nat" value="${g.nationality || ''}"/></div>
+      <div class="form-group"><label>Address</label><input id="eg-addr" value="${g.address || ''}"/></div>
+      <div class="form-group full"><label>Notes</label><textarea id="eg-notes">${g.notes || ''}</textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-gold" onclick="saveEditGuest(${id})">Save Changes</button>
+    </div>`);
+    };
+
+    window.saveEditGuest = function (id) {
+      const g = state.guests.find(x => x.id === id);
+      if (!g) return;
+      g.name = $('#eg-name').value;
+      g.idNo = $('#eg-id').value;
+      g.phone = $('#eg-phone').value;
+      g.email = $('#eg-email').value;
+      g.nationality = $('#eg-nat').value;
+      g.address = $('#eg-addr').value;
+      g.notes = $('#eg-notes').value;
+      closeModal(); toast('Guest updated successfully', 'success');
+      navigate('guests');
+    };
+
+    window.deleteGuest = function (id) {
+      if (!confirm('Delete this guest? This cannot be undone.')) return;
+      state.guests = state.guests.filter(g => g.id !== id);
+      toast('Guest deleted', 'error'); navigate('guests');
+    };
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: ROOMS
+    ══════════════════════════════════════════════════════ */
+    function rooms() {
+      return `
+  <div class="page-header">
+    <h2>Room Management</h2>
+    <p>View, add, and manage hotel rooms and their availability.</p>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="room-grid">Room Grid</button>
+    <button class="tab-btn" data-tab="room-list">Room List</button>
+    ${currentUser.role === 'admin' ? `<button class="tab-btn" data-tab="add-room">Add Room</button>` : ''}
+  </div>
+  <div class="tab-panel active" id="tab-room-grid">
+    <div style="display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+      ${[['all', 'All'], ['available', 'Available'], ['occupied', 'Occupied'], ['reserved', 'Reserved'], ['maintenance', 'Maintenance']].map(([v, l]) => `
+      <button class="btn btn-outline btn-sm room-filter ${v === 'all' ? 'active' : ''}" data-filter="${v}" style="${v === 'all' ? 'border-color:var(--gold);color:var(--gold)' : ''}">${l}</button>`).join('')}
+    </div>
+    <div class="room-grid" id="room-grid-container">
+      ${state.rooms.map(r => roomTile(r)).join('')}
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-room-list">
+    <div class="card">
+      <div class="card-title">🛏 All Rooms</div>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Room #</th><th>Type</th><th>Floor</th><th>Status</th><th>Rate/Night</th><th>Features</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${state.rooms.map(r => `<tr>
+            <td><strong>${r.number}</strong></td>
+            <td>${r.type}</td>
+            <td>${r.floor}</td>
+            <td><span class="badge ${r.status === 'available' ? 'badge-green' : r.status === 'occupied' ? 'badge-red' : r.status === 'reserved' ? 'badge-gold' : 'badge-muted'}">${r.status}</span></td>
+            <td>${formatKES(r.rate)}</td>
+            <td style="font-size:.8rem;color:var(--muted)">${r.features}</td>
+            <td style="display:flex;gap:6px">
+              <button class="btn btn-outline btn-sm" onclick="changeRoomStatus(${r.id})">Change Status</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  ${currentUser.role === 'admin' ? `
+  <div class="tab-panel" id="tab-add-room">
+    <div class="card">
+      <div class="card-title">➕ Add New Room</div>
+      <div class="form-grid three">
+        <div class="form-group"><label>Room Number *</label><input id="r-num" placeholder="e.g. 501"/></div>
+        <div class="form-group"><label>Type *</label>
+          <select id="r-type"><option>Standard</option><option>Deluxe</option><option>Suite</option><option>Penthouse</option></select>
+        </div>
+        <div class="form-group"><label>Floor *</label><input type="number" id="r-floor" placeholder="e.g. 5" min="1"/></div>
+        <div class="form-group"><label>Rate per Night (KES) *</label><input type="number" id="r-rate" placeholder="e.g. 5500"/></div>
+        <div class="form-group"><label>Status</label>
+          <select id="r-status"><option value="available">Available</option><option value="maintenance">Maintenance</option></select>
+        </div>
+        <div class="form-group"><label>Features</label><input id="r-features" placeholder="AC, WiFi, TV, Minibar"/></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-gold" id="btn-add-room">Add Room</button></div>
+    </div>
+  </div>` : ''}`;
+    }
+
+    function roomTile(r) {
+      return `<div class="room-tile ${r.status}" onclick="viewRoom(${r.id})">
+    <div class="room-num">${r.number}</div>
+    <div class="room-type">${r.type}</div>
+    <div class="room-status">${r.status}</div>
+    <div class="room-rate">${formatKES(r.rate)}/night</div>
+  </div>`;
+    }
+
+    window.viewRoom = function (id) {
+      const r = state.rooms.find(x => x.id === id);
+      if (!r) return;
+      const booking = state.bookings.find(b => b.roomId === id && (b.status === 'checked-in' || b.status === 'confirmed'));
+      openModal(`
+    <div class="modal-title">🛏 Room ${r.number}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+      <div><div style="color:var(--muted);font-size:.8rem">Type</div><div>${r.type}</div></div>
+      <div><div style="color:var(--muted);font-size:.8rem">Floor</div><div>${r.floor}</div></div>
+      <div><div style="color:var(--muted);font-size:.8rem">Rate</div><div>${formatKES(r.rate)}/night</div></div>
+      <div><div style="color:var(--muted);font-size:.8rem">Status</div><span class="badge ${r.status === 'available' ? 'badge-green' : r.status === 'occupied' ? 'badge-red' : r.status === 'reserved' ? 'badge-gold' : 'badge-muted'}">${r.status}</span></div>
+    </div>
+    <div style="color:var(--muted);font-size:.8rem;margin-bottom:4px">Features</div>
+    <div style="font-size:.875rem;margin-bottom:16px">${r.features}</div>
+    ${booking ? `<div style="background:var(--surface2);padding:14px;border-radius:var(--radius);font-size:.85rem">
+      <strong>Current Booking:</strong> ${guestName(booking.guestId)} — ${booking.checkIn} to ${booking.checkOut}
+    </div>` : ''}
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn btn-outline" onclick="changeRoomStatus(${id})">Change Status</button>
+      ${r.status === 'available' ? `<button class="btn btn-gold" onclick="closeModal();navigate('bookings')">Book Room</button>` : ''}
+    </div>`);
+    };
+
+    window.changeRoomStatus = function (id) {
+      const r = state.rooms.find(x => x.id === id);
+      openModal(`
+    <div class="modal-title">Change Status — Room ${r.number}</div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label>New Status</label>
+      <select id="new-status">
+        <option value="available" ${r.status === 'available' ? 'selected' : ''}>Available</option>
+        <option value="occupied"  ${r.status === 'occupied' ? 'selected' : ''}>Occupied</option>
+        <option value="reserved"  ${r.status === 'reserved' ? 'selected' : ''}>Reserved</option>
+        <option value="maintenance" ${r.status === 'maintenance' ? 'selected' : ''}>Maintenance</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-gold" onclick="applyRoomStatus(${id})">Apply</button>
+    </div>`);
+    };
+
+    window.applyRoomStatus = function (id) {
+      const r = state.rooms.find(x => x.id === id);
+      r.status = document.getElementById('new-status').value;
+      closeModal(); toast(`Room ${r.number} status updated to ${r.status}`, 'success');
+      navigate('rooms');
+    };
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: BOOKINGS
+    ══════════════════════════════════════════════════════ */
+    function bookings() {
+      return `
+  <div class="page-header">
+    <h2>Bookings</h2>
+    <p>Manage room reservations and booking records.</p>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="bk-list">All Bookings</button>
+    <button class="tab-btn" data-tab="bk-new">New Booking</button>
+  </div>
+  <div class="tab-panel active" id="tab-bk-list">
+    <div class="card">
+      <div class="card-title">📋 Booking Records</div>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Booking ID</th><th>Guest</th><th>Room</th><th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Status</th><th>Payment</th><th>Total</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${state.bookings.map(b => `<tr>
+            <td>BK-${String(b.id).padStart(4, '0')}</td>
+            <td>${guestName(b.guestId)}</td>
+            <td>${roomNum(b.roomId)}</td>
+            <td>${b.checkIn}</td>
+            <td>${b.checkOut}</td>
+            <td>${nightsBetween(b.checkIn, b.checkOut)}</td>
+            <td><span class="badge ${b.status === 'checked-in' ? 'badge-green' : b.status === 'confirmed' ? 'badge-blue' : b.status === 'checked-out' ? 'badge-muted' : 'badge-red'}">${b.status}</span></td>
+            <td><span class="badge ${b.paymentStatus === 'paid' ? 'badge-green' : 'badge-red'}">${b.paymentStatus}</span></td>
+            <td>${formatKES(b.totalAmount)}</td>
+            <td><button class="btn btn-outline btn-sm" onclick="viewBooking(${b.id})">View</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-bk-new">
+    <div class="card">
+      <div class="card-title">➕ New Booking</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Select Guest *</label>
+          <select id="bk-guest">
+            <option value="">-- Select Guest --</option>
+            ${state.guests.map(g => `<option value="${g.id}">${g.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Select Room *</label>
+          <select id="bk-room">
+            <option value="">-- Select Available Room --</option>
+            ${state.rooms.filter(r => r.status === 'available').map(r => `<option value="${r.id}">Room ${r.number} — ${r.type} (${formatKES(r.rate)}/night)</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Check-In Date *</label><input type="date" id="bk-cin"/></div>
+        <div class="form-group"><label>Check-Out Date *</label><input type="date" id="bk-cout"/></div>
+        <div class="form-group full"><label>Extra Services (optional)</label><input id="bk-extras" placeholder="e.g. Breakfast x2, Airport Pickup"/></div>
+      </div>
+      <div class="receipt" id="bk-preview" style="display:none;margin-top:16px"></div>
+      <div class="form-actions">
+        <button class="btn btn-outline" id="btn-calc-booking">Calculate Total</button>
+        <button class="btn btn-gold" id="btn-save-booking">✅ Confirm Booking</button>
+      </div>
+    </div>
+  </div>`;
+    }
+
+    window.viewBooking = function (id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      const nights = nightsBetween(b.checkIn, b.checkOut);
+      const room = state.rooms.find(r => r.id === b.roomId);
+      openModal(`
+    <div class="modal-title">Booking — BK-${String(b.id).padStart(4, '0')}</div>
+    <div class="receipt">
+      <div class="receipt-header"><h3>LuxStay HMS</h3><p>Booking Confirmation</p></div>
+      ${[
+          ['Guest', guestName(b.guestId)],
+          ['Room', `${roomNum(b.roomId)} (${room?.type || ''})`],
+          ['Check-In', b.checkIn],
+          ['Check-Out', b.checkOut],
+          ['Nights', nights],
+          ['Room Rate', `${formatKES(room?.rate || 0)} × ${nights} nights = ${formatKES((room?.rate || 0) * nights)}`],
+          ['Extras', b.extras || 'None'],
+          ['Status', b.status],
+          ['Payment', b.paymentStatus],
+          ['TOTAL', formatKES(b.totalAmount)],
+        ].map(([k, v]) => `<div class="receipt-row"><span>${k}</span><span>${v}</span></div>`).join('')}
+    </div>
+    <div class="form-actions" style="margin-top:16px">
+      ${b.status === 'confirmed' ? `<button class="btn btn-gold" onclick="doCheckIn(${id})">🔑 Check-In Guest</button>` : ''}
+      ${b.status === 'checked-in' ? `<button class="btn btn-outline" onclick="doCheckOut(${id})">🚪 Check-Out</button>` : ''}
+      ${b.paymentStatus === 'pending' ? `<button class="btn btn-gold" onclick="processPayment(${id})">💳 Process Payment</button>` : ''}
+    </div>`);
+    };
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: CHECK-IN / OUT
+    ══════════════════════════════════════════════════════ */
+    function checkin() {
+      const inList = state.bookings.filter(b => b.status === 'confirmed');
+      const outList = state.bookings.filter(b => b.status === 'checked-in');
+      return `
+  <div class="page-header">
+    <h2>Check-In / Check-Out</h2>
+    <p>Process guest arrivals and departures.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="card">
+      <div class="card-title">🔑 Pending Check-Ins</div>
+      ${inList.length === 0 ? '<p style="color:var(--muted);font-size:.875rem">No pending check-ins</p>' : inList.map(b => `
+        <div style="background:var(--surface2);padding:14px;border-radius:var(--radius);margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <div>
+              <div style="font-weight:600">${guestName(b.guestId)}</div>
+              <div style="font-size:.8rem;color:var(--muted)">Room ${roomNum(b.roomId)} — ${b.checkIn} to ${b.checkOut}</div>
+              <span class="badge badge-blue" style="margin-top:6px">${b.paymentStatus}</span>
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="doCheckIn(${b.id})">Check In</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">🚪 Expected Check-Outs</div>
+      ${outList.length === 0 ? '<p style="color:var(--muted);font-size:.875rem">No active stays</p>' : outList.map(b => `
+        <div style="background:var(--surface2);padding:14px;border-radius:var(--radius);margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <div>
+              <div style="font-weight:600">${guestName(b.guestId)}</div>
+              <div style="font-size:.8rem;color:var(--muted)">Room ${roomNum(b.roomId)} — until ${b.checkOut}</div>
+              <span class="badge badge-green" style="margin-top:6px">Checked In</span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="doCheckOut(${b.id})">Check Out</button>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+    }
+
+    window.doCheckIn = function (id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.status = 'checked-in';
+      const room = state.rooms.find(r => r.id === b.roomId);
+      if (room) room.status = 'occupied';
+      closeModal(); toast(`${guestName(b.guestId)} checked in to Room ${roomNum(b.roomId)}`, 'success');
+      navigate('checkin');
+    };
+
+    window.doCheckOut = function (id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      if (b.paymentStatus !== 'paid') {
+        toast('Please process payment before check-out.', 'error');
+        closeModal(); return;
+      }
+      b.status = 'checked-out';
+      const room = state.rooms.find(r => r.id === b.roomId);
+      if (room) room.status = 'available';
+      closeModal(); toast(`${guestName(b.guestId)} checked out. Room ${roomNum(b.roomId)} is now available.`, 'success');
+      navigate('checkin');
+    };
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: BILLING
+    ══════════════════════════════════════════════════════ */
+    function billing() {
+      return `
+  <div class="page-header">
+    <h2>Billing & Payments</h2>
+    <p>Manage invoices and payment transactions.</p>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="bill-pending">Pending Payments</button>
+    <button class="tab-btn" data-tab="bill-history">Payment History</button>
+  </div>
+  <div class="tab-panel active" id="tab-bill-pending">
+    <div class="card">
+      <div class="card-title">⏳ Pending Payments</div>
+      ${state.bookings.filter(b => b.paymentStatus === 'pending').length === 0 ? `<p style="color:var(--muted)">All payments are up to date.</p>` :
+          state.bookings.filter(b => b.paymentStatus === 'pending').map(b => {
+            const room = state.rooms.find(r => r.id === b.roomId);
+            const nights = nightsBetween(b.checkIn, b.checkOut);
+            return `
+          <div style="background:var(--surface2);padding:18px;border-radius:var(--radius);margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap">
+              <div>
+                <div style="font-weight:600;margin-bottom:4px">${guestName(b.guestId)} — BK-${String(b.id).padStart(4, '0')}</div>
+                <div style="font-size:.82rem;color:var(--muted)">Room ${roomNum(b.roomId)} (${room?.type}) · ${nights} nights · ${b.checkIn} → ${b.checkOut}</div>
+                ${b.extras ? `<div style="font-size:.8rem;color:var(--muted);margin-top:2px">Extras: ${b.extras}</div>` : ''}
+                <div style="font-size:1.1rem;color:var(--gold);font-family:var(--font-display);margin-top:8px">${formatKES(b.totalAmount)}</div>
+              </div>
+              <button class="btn btn-gold" onclick="processPayment(${b.id})">💳 Pay Now</button>
+            </div>
+          </div>`;
+          }).join('')}
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-bill-history">
+    <div class="card">
+      <div class="card-title">✅ Completed Payments</div>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ref</th><th>Booking</th><th>Guest</th><th>Method</th><th>Date</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead>
+        <tbody>
+          ${state.payments.map(p => {
+            const b = state.bookings.find(x => x.id === p.bookingId);
+            return `<tr>
+              <td>${p.ref}</td>
+              <td>BK-${String(p.bookingId).padStart(4, '0')}</td>
+              <td>${b ? guestName(b.guestId) : '—'}</td>
+              <td>${p.method}</td>
+              <td>${p.date}</td>
+              <td><strong>${formatKES(p.amount)}</strong></td>
+              <td><span class="badge badge-green">${p.status}</span></td>
+              <td><button class="btn btn-outline btn-sm" onclick="printReceipt(${p.id})">🖨 Receipt</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>`;
+    }
+
+    window.processPayment = function (bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      openModal(`
+    <div class="modal-title">💳 Process Payment — BK-${String(b.id).padStart(4, '0')}</div>
+    <div class="receipt" style="margin-bottom:18px">
+      <div class="receipt-header"><h3>Invoice</h3><p>${guestName(b.guestId)}</p></div>
+      <div class="receipt-row"><span>Room ${roomNum(b.roomId)}</span><span>${nightsBetween(b.checkIn, b.checkOut)} nights</span></div>
+      <div class="receipt-row"><span>Extras</span><span>${b.extras || 'None'}</span></div>
+      <div class="receipt-row"><span>TOTAL DUE</span><span>${formatKES(b.totalAmount)}</span></div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Payment Method</label>
+      <select id="pay-method">
+        <option>Cash</option>
+        <option>Card</option>
+        <option>Mobile Money</option>
+        <option>Bank Transfer</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label>Amount Received (KES)</label>
+      <input type="number" id="pay-amount" value="${b.totalAmount}"/>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-gold" onclick="confirmPayment(${bookingId})">Confirm Payment</button>
+    </div>`);
+    };
+
+    window.confirmPayment = function (bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      const method = document.getElementById('pay-method').value;
+      const amount = parseFloat(document.getElementById('pay-amount').value);
+      if (!amount || amount <= 0) { toast('Invalid amount', 'error'); return; }
+      b.paymentStatus = 'paid';
+      const ref = 'PAY-' + String(state.nextPaymentId).padStart(4, '0');
+      state.payments.push({ id: state.nextPaymentId++, bookingId, amount, method, date: new Date().toISOString().split('T')[0], status: 'completed', ref });
+      closeModal(); toast(`Payment of ${formatKES(amount)} received via ${method}`, 'success');
+      navigate('billing');
+    };
+
+    window.printReceipt = function (payId) {
+      const p = state.payments.find(x => x.id === payId);
+      if (!p) return;
+      const b = state.bookings.find(x => x.id === p.bookingId);
+      const room = state.rooms.find(r => r.id === b?.roomId);
+      openModal(`
+    <div class="modal-title">🖨 Payment Receipt</div>
+    <div class="receipt">
+      <div class="receipt-header"><h3>LuxStay HMS</h3><p>Official Receipt</p></div>
+      ${[
+          ['Receipt Ref', p.ref],
+          ['Date', p.date],
+          ['Guest', b ? guestName(b.guestId) : '—'],
+          ['Room', b ? `${roomNum(b.roomId)} (${room?.type})` : '—'],
+          ['Check-In', b?.checkIn || '—'],
+          ['Check-Out', b?.checkOut || '—'],
+          ['Payment Method', p.method],
+          ['Status', p.status],
+          ['AMOUNT PAID', formatKES(p.amount)],
+        ].map(([k, v]) => `<div class="receipt-row"><span>${k}</span><span>${v}</span></div>`).join('')}
+    </div>
+    <div class="form-actions" style="margin-top:14px">
+      <button class="btn btn-gold" onclick="window.print()">Print</button>
+    </div>`);
+    };
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: REPORTS
+    ══════════════════════════════════════════════════════ */
+    function reports() {
+      if (currentUser.role === 'receptionist') return `<div class="access-denied"><h3>Access Restricted</h3><p>You do not have permission to view reports.</p></div>`;
+      const totalRevenue = state.payments.reduce((a, p) => a + p.amount, 0);
+      const totalBookings = state.bookings.length;
+      const checkedOut = state.bookings.filter(b => b.status === 'checked-out').length;
+      const occupancy = Math.round(state.rooms.filter(r => r.status === 'occupied').length / state.rooms.length * 100);
+      const byType = {};
+      state.rooms.forEach(r => { byType[r.type] = (byType[r.type] || 0) + 1; });
+      const payMethods = {};
+      state.payments.forEach(p => { payMethods[p.method] = (payMethods[p.method] || 0) + p.amount; });
+
+      return `
+  <div class="page-header">
+    <h2>Reports & Analytics</h2>
+    <p>Operational summaries and performance metrics.</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card gold"><div class="stat-label">Total Revenue</div><div class="stat-value">${formatKES(totalRevenue)}</div></div>
+    <div class="stat-card green"><div class="stat-label">Total Bookings</div><div class="stat-value">${totalBookings}</div></div>
+    <div class="stat-card blue"><div class="stat-label">Occupancy Rate</div><div class="stat-value">${occupancy}%</div></div>
+    <div class="stat-card red"><div class="stat-label">Completed Stays</div><div class="stat-value">${checkedOut}</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="card">
+      <div class="card-title">🏨 Rooms by Type</div>
+      <div class="chart-bar-wrap">
+        ${Object.entries(byType).map(([t, c]) => `
+        <div class="chart-bar-row">
+          <div class="chart-bar-label">${t}</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${c / state.rooms.length * 100}%;background:var(--gold)"></div></div>
+          <div class="chart-bar-val">${c} rooms</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">💳 Revenue by Payment Method</div>
+      <div class="chart-bar-wrap">
+        ${Object.entries(payMethods).map(([m, v]) => `
+        <div class="chart-bar-row">
+          <div class="chart-bar-label">${m}</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${v / totalRevenue * 100}%;background:var(--blue)"></div></div>
+          <div class="chart-bar-val">${formatKES(v)}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 Full Booking Report</div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Booking ID</th><th>Guest</th><th>Room</th><th>Type</th><th>Nights</th><th>Check-In</th><th>Check-Out</th><th>Status</th><th>Payment</th><th>Total</th></tr></thead>
+      <tbody>
+        ${state.bookings.map(b => {
+        const r = state.rooms.find(x => x.id === b.roomId);
+        return `<tr>
+            <td>BK-${String(b.id).padStart(4, '0')}</td>
+            <td>${guestName(b.guestId)}</td>
+            <td>${roomNum(b.roomId)}</td>
+            <td>${r?.type || '—'}</td>
+            <td>${nightsBetween(b.checkIn, b.checkOut)}</td>
+            <td>${b.checkIn}</td>
+            <td>${b.checkOut}</td>
+            <td><span class="badge ${b.status === 'checked-in' ? 'badge-green' : b.status === 'confirmed' ? 'badge-blue' : b.status === 'checked-out' ? 'badge-muted' : 'badge-red'}">${b.status}</span></td>
+            <td><span class="badge ${b.paymentStatus === 'paid' ? 'badge-green' : 'badge-red'}">${b.paymentStatus}</span></td>
+            <td><strong>${formatKES(b.totalAmount)}</strong></td>
+          </tr>`;
+      }).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PAGE: USER MANAGEMENT
+    ══════════════════════════════════════════════════════ */
+    function users() {
+      if (currentUser.role !== 'admin') return `<div class="access-denied"><h3>Access Restricted</h3><p>Only administrators can manage users.</p></div>`;
+      return `
+  <div class="page-header">
+    <h2>User Management</h2>
+    <p>Manage system user accounts and roles.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">👥 System Users</div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Username</th><th>Full Name</th><th>Role</th><th>Status</th></tr></thead>
+      <tbody>
+        ${USERS.map(u => `<tr>
+          <td>${u.id}</td>
+          <td><strong>${u.username}</strong></td>
+          <td>${u.name}</td>
+          <td><span class="badge ${u.role === 'admin' ? 'badge-gold' : u.role === 'manager' ? 'badge-blue' : 'badge-green'}">${u.role}</span></td>
+          <td><span class="badge badge-green">Active</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚙️ System Information</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.875rem">
+      ${[
+          ['System', 'LuxStay Automated Hotel Management System'],
+          ['Version', '1.0.0'],
+          ['Technology', 'HTML · CSS · JavaScript'],
+          ['Database', 'Client-side (localStorage ready)'],
+          ['Total Rooms', state.rooms.length],
+          ['Total Guests', state.guests.length],
+          ['Total Bookings', state.bookings.length],
+          ['Active Users', USERS.length],
+        ].map(([k, v]) => `
+      <div style="background:var(--surface2);padding:14px;border-radius:var(--radius)">
+        <div style="color:var(--muted);font-size:.75rem;margin-bottom:4px">${k}</div>
+        <div style="font-weight:500">${v}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PAGE EVENT BINDINGS
+    ══════════════════════════════════════════════════════ */
+    function bindPageEvents(page) {
+      /* Tab switching */
+      $$('.tab-btn').forEach(btn => btn.addEventListener('click', function () {
+        const grp = this.closest('.tab-bar');
+        $$('.tab-btn', grp.parentElement).forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const panels = $$('.tab-panel', grp.parentElement);
+        panels.forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(`tab-${this.dataset.tab}`);
+        if (target) target.classList.add('active');
+      }));
+
+      if (page === 'guests') {
+        /* Search */
+        const searchEl = document.getElementById('guest-search');
+        if (searchEl) searchEl.addEventListener('input', function () {
+          const q = this.value.toLowerCase();
+          $$('#guest-table-body tr').forEach(tr => {
+            tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+          });
+        });
+        /* Clear form */
+        const clrBtn = document.getElementById('btn-clear-guest');
+        if (clrBtn) clrBtn.addEventListener('click', () => ['g-name', 'g-id', 'g-phone', 'g-email', 'g-nat', 'g-addr', 'g-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }));
+        /* Save guest */
+        const saveBtn = document.getElementById('btn-save-guest');
+        if (saveBtn) saveBtn.addEventListener('click', () => {
+          const name = document.getElementById('g-name').value.trim();
+          const idNo = document.getElementById('g-id').value.trim();
+          const phone = document.getElementById('g-phone').value.trim();
+          if (!name || !idNo || !phone) { toast('Name, ID, and Phone are required', 'error'); return; }
+          state.guests.push({ id: state.nextGuestId++, name, idNo, phone, email: document.getElementById('g-email').value, nationality: document.getElementById('g-nat').value, address: document.getElementById('g-addr').value, notes: document.getElementById('g-notes').value, createdAt: new Date().toISOString().split('T')[0] });
+          toast(`Guest "${name}" registered successfully`, 'success');
+          navigate('guests');
+        });
+      }
+
+      if (page === 'rooms') {
+        /* Filter buttons */
+        $$('.room-filter').forEach(btn => btn.addEventListener('click', function () {
+          $$('.room-filter').forEach(b => { b.classList.remove('active'); b.style.borderColor = ''; b.style.color = ''; });
+          this.classList.add('active'); this.style.borderColor = 'var(--gold)'; this.style.color = 'var(--gold)';
+          const f = this.dataset.filter;
+          const container = document.getElementById('room-grid-container');
+          if (container) container.innerHTML = state.rooms.filter(r => f === 'all' || r.status === f).map(r => roomTile(r)).join('');
+        }));
+        /* Add room */
+        const addBtn = document.getElementById('btn-add-room');
+        if (addBtn) addBtn.addEventListener('click', () => {
+          const number = document.getElementById('r-num').value.trim();
+          const type = document.getElementById('r-type').value;
+          const floor = parseInt(document.getElementById('r-floor').value);
+          const rate = parseFloat(document.getElementById('r-rate').value);
+          const status = document.getElementById('r-status').value;
+          const features = document.getElementById('r-features').value;
+          if (!number || !floor || !rate) { toast('Room number, floor, and rate are required', 'error'); return; }
+          if (state.rooms.find(r => r.number === number)) { toast('Room number already exists', 'error'); return; }
+          const newId = Math.max(...state.rooms.map(r => r.id)) + 1;
+          state.rooms.push({ id: newId, number, type, floor, status, rate, features });
+          toast(`Room ${number} added`, 'success'); navigate('rooms');
+        });
+      }
+
+      if (page === 'bookings') {
+        /* Calculate total */
+        const calcBtn = document.getElementById('btn-calc-booking');
+        if (calcBtn) calcBtn.addEventListener('click', () => {
+          const gId = parseInt(document.getElementById('bk-guest').value);
+          const rId = parseInt(document.getElementById('bk-room').value);
+          const cin = document.getElementById('bk-cin').value;
+          const cout = document.getElementById('bk-cout').value;
+          if (!gId || !rId || !cin || !cout) { toast('Please fill all required fields', 'error'); return; }
+          if (new Date(cout) <= new Date(cin)) { toast('Check-out must be after check-in', 'error'); return; }
+          const room = state.rooms.find(r => r.id === rId);
+          const nights = nightsBetween(cin, cout);
+          const roomCost = room.rate * nights;
+          const extras = document.getElementById('bk-extras').value;
+          const EXTRA_COST = extras ? 500 : 0;
+          const total = roomCost + EXTRA_COST;
+          const prev = document.getElementById('bk-preview');
+          prev.style.display = 'block';
+          prev.innerHTML = `
+        <div class="receipt-header"><h3>Booking Summary</h3></div>
+        <div class="receipt-row"><span>Room ${room.number} (${room.type})</span><span>${formatKES(room.rate)} × ${nights} nights</span></div>
+        <div class="receipt-row"><span>Room Subtotal</span><span>${formatKES(roomCost)}</span></div>
+        ${extras ? `<div class="receipt-row"><span>Extras</span><span>${formatKES(EXTRA_COST)}</span></div>` : ''}
+        <div class="receipt-row"><span>TOTAL</span><span>${formatKES(total)}</span></div>`;
+          prev.dataset.total = total;
+        });
+        /* Confirm booking */
+        const saveBtn = document.getElementById('btn-save-booking');
+        if (saveBtn) saveBtn.addEventListener('click', () => {
+          const gId = parseInt(document.getElementById('bk-guest').value);
+          const rId = parseInt(document.getElementById('bk-room').value);
+          const cin = document.getElementById('bk-cin').value;
+          const cout = document.getElementById('bk-cout').value;
+          const extras = document.getElementById('bk-extras').value;
+          if (!gId || !rId || !cin || !cout) { toast('Please fill all required fields', 'error'); return; }
+          if (new Date(cout) <= new Date(cin)) { toast('Check-out must be after check-in', 'error'); return; }
+          const room = state.rooms.find(r => r.id === rId);
+          const nights = nightsBetween(cin, cout);
+          const total = parseFloat(document.getElementById('bk-preview').dataset.total || room.rate * nights);
+          state.bookings.push({ id: state.nextBookingId++, guestId: gId, roomId: rId, checkIn: cin, checkOut: cout, status: 'confirmed', paymentStatus: 'pending', extras, totalAmount: total });
+          room.status = 'reserved';
+          toast(`Booking confirmed for ${guestName(gId)}`, 'success');
+          navigate('bookings');
+        });
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       INITIAL RENDER (just for clock)
+    ══════════════════════════════════════════════════════ */
+    // App starts on login screen; navigate() is called after login
+  </script>
+</body>
+
+</html>
